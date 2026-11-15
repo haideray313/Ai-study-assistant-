@@ -1,51 +1,236 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Login - Portal</title>
+    <title>Login - AI Study Assistant</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .login-card { background: white; padding: 40px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 350px; text-align: center; }
-        h2 { color: #2c3e50; margin-bottom: 20px; }
-        input { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px; background-color: white; }
-        button { width: 100%; background-color: #3498db; color: white; padding: 12px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; margin-top: 15px; font-weight: bold; }
-        button:hover { background-color: #2980b9; }
-        .error-box { background-color: #ffeaa7; color: #d63031; padding: 10px; border-radius: 4px; margin-bottom: 15px; font-size: 13px; font-weight: bold; border: 1px solid #d63031; }
-        .success-box { background-color: #d4edda; color: #155724; padding: 10px; border-radius: 4px; margin-bottom: 15px; font-size: 13px; font-weight: bold; border: 1px solid #c3e6cb; }
-        .links { margin-top: 20px; font-size: 14px; display: flex; flex-direction: column; gap: 8px; }
-        .links a { color: #3498db; text-decoration: none; font-weight: bold; }
-        .links a:hover { text-decoration: underline; }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            position: relative;
+        }
+        .bg-blob {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: linear-gradient(135deg, #4f46e5 0%, #db2777 100%);
+            filter: blur(80px);
+            border-radius: 50%;
+            z-index: 0;
+            animation: float 8s ease-in-out infinite alternate;
+            opacity: 0.4;
+        }
+        .blob-1 { top: -100px; left: -100px; }
+        .blob-2 { bottom: -100px; right: -100px; animation-delay: -4s; }
+
+        @keyframes float {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(30px) scale(1.08); }
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.92);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            z-index: 1;
+            animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        @keyframes slideUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .brand-icon {
+            font-size: 46px;
+            background: linear-gradient(135deg, #4f46e5 0%, #db2777 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+        }
+        h2 {
+            color: #0f172a;
+            margin-bottom: 6px;
+            font-weight: 700;
+            font-size: 26px;
+        }
+        p.subtext {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+        .input-group {
+            position: relative;
+            margin-bottom: 16px;
+        }
+        /* Left input icon */
+        .input-group > i.fa-user,
+        .input-group > i.fa-lock:not(.toggle-password) {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            transition: color 0.3s;
+        }
+        /* Right show/hide password toggle icon */
+        .toggle-password {
+            position: absolute;
+            right: 16px;
+            left: auto;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            cursor: pointer;
+            transition: color 0.3s;
+            z-index: 10;
+        }
+        .toggle-password:hover { color: #4f46e5; }
+
+        input {
+            width: 100%;
+            padding: 14px 45px 14px 45px; /* Top, Right, Bottom, Left padding for icons */
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 14px;
+            background-color: #f8fafc;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            outline: none;
+            color: #1e293b;
+        }
+        input:focus {
+            border-color: #4f46e5;
+            background-color: #fff;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+        }
+
+        button.btn-submit {
+            width: 100%;
+            background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+            color: white;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+            font-weight: 600;
+            transition: transform 0.2s, opacity 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.35);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+        button.btn-submit:hover {
+            opacity: 0.95;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.5);
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .error-box, .success-box {
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-align: left;
+        }
+        .error-box { background-color: #fef2f2; color: #dc2626; border: 1px solid #fca5a5; }
+        .success-box { background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+
+        .links {
+            margin-top: 25px;
+            font-size: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .links a {
+            color: #4f46e5;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+        .links a:hover { text-decoration: underline; color: #4338ca; }
+        .links span { color: #64748b; }
     </style>
 </head>
 <body>
+
+<div class="bg-blob blob-1"></div>
+<div class="bg-blob blob-2"></div>
+
 <div class="login-card">
+    <div class="brand-icon"><i class="fa-solid fa-brain"></i></div>
     <h2>Portal Login</h2>
+    <p class="subtext">AI Study Assistant & Knowledge Hub</p>
 
     <div th:if="${param.error}" class="error-box">
-        Invalid username or password.
+        <i class="fa-solid fa-circle-exclamation"></i> Invalid username or password.
     </div>
     <div th:if="${param.registered}" class="success-box">
-        Account created successfully! Please sign in.
+        <i class="fa-solid fa-circle-check"></i> Account created successfully! Please sign in.
     </div>
     <div th:if="${param.resetSuccess}" class="success-box">
-        Password updated successfully! Please sign in.
+        <i class="fa-solid fa-circle-check"></i> Password updated successfully! Please sign in.
     </div>
     <div th:if="${param.logout}" class="success-box">
-        You have been logged out securely.
+        <i class="fa-solid fa-circle-check"></i> You have been logged out securely.
     </div>
 
-    <form action="/authenticate" method="POST" autocomplete="off">
-        <!-- Hidden dummy inputs to trap browser autofill -->
+    <form action="/authenticate" method="POST" id="loginForm" autocomplete="off">
         <input type="text" style="display:none" aria-hidden="true">
         <input type="password" style="display:none" aria-hidden="true">
 
-        <input type="text" id="loginUser" name="username" placeholder="Username (lowercase a-z)"
-               pattern="^[a-z]{3,30}$" title="Username must be lowercase letters only (a-z)"
-               autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" required>
+        <div class="input-group">
+            <i class="fa-solid fa-user"></i>
+            <input type="text" id="loginUser" name="username" placeholder="Username (lowercase a-z)"
+                   pattern="^[a-z]{3,30}$" title="Username must be lowercase letters only (a-z)"
+                   autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" required>
+        </div>
 
-        <input type="password" id="loginPass" name="password" placeholder="Password"
-               autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" required>
+        <div class="input-group">
+            <i class="fa-solid fa-lock"></i>
+            <input type="password" id="loginPass" name="password" placeholder="Password"
+                   autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" required>
+            <i class="fa-solid fa-eye toggle-password" id="toggleLoginPass"></i>
+        </div>
 
-        <button type="submit">Sign In</button>
+        <button type="submit" class="btn-submit" id="submitBtn">
+            <span class="btn-text">Sign In</span>
+            <i class="fa-solid fa-arrow-right btn-icon"></i>
+            <div class="spinner" id="btnSpinner"></div>
+        </button>
     </form>
 
     <div class="links">
@@ -55,15 +240,29 @@
 </div>
 
 <script>
+    const togglePass = document.getElementById('toggleLoginPass');
+    const passInput = document.getElementById('loginPass');
+    togglePass.addEventListener('click', () => {
+        const type = passInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        passInput.setAttribute('type', type);
+        togglePass.classList.toggle('fa-eye');
+        togglePass.classList.toggle('fa-eye-slash');
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', function() {
+        const btn = document.getElementById('submitBtn');
+        btn.querySelector('.btn-text').style.display = 'none';
+        btn.querySelector('.btn-icon').style.display = 'none';
+        document.getElementById('btnSpinner').style.display = 'block';
+        btn.style.pointerEvents = 'none';
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
         const u = document.getElementById('loginUser');
         const p = document.getElementById('loginPass');
         u.value = '';
         p.value = '';
-        setTimeout(() => {
-            u.value = '';
-            p.value = '';
-        }, 100);
+        setTimeout(() => { u.value = ''; p.value = ''; }, 100);
     });
 </script>
 </body>

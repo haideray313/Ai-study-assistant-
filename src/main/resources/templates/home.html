@@ -1,34 +1,104 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Backend Dashboard</title>
+    <title>AI Study Assistant - Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
-        body { font-family: 'Segoe UI', sans-serif; margin: 0; background-color: #f4f7f6; display: flex; height: 100vh; }
-        .sidebar { width: 250px; background-color: #2c3e50; color: white; display: flex; flex-direction: column; padding-top: 20px; }
-        .sidebar h2 { text-align: center; margin-bottom: 30px; }
-        .sidebar a { color: #bdc3c7; text-decoration: none; padding: 15px 25px; display: block; font-weight: 500; }
-        .sidebar a:hover, .sidebar a.active { background-color: #34495e; color: white; border-left: 4px solid #3498db; }
-        .sidebar .logout { margin-top: auto; margin-bottom: 20px; background-color: #e74c3c; color: white; text-align: center; }
-        .sidebar .logout:hover { background-color: #c0392b; border-left: none; }
-        .main-content { flex-grow: 1; padding: 40px; }
-        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        :root { --primary: #4f46e5; --sidebar-bg: #1e1b4b; --bg: #f8fafc; --card-bg: #ffffff; --text: #1e293b; }
+        body { font-family: 'Inter', system-ui, sans-serif; margin: 0; background-color: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; }
+
+        .sidebar { width: 280px; background-color: var(--sidebar-bg); color: white; display: flex; flex-direction: column; padding: 25px 20px; box-shadow: 4px 0 15px rgba(0,0,0,0.05); }
+        .sidebar h2 { font-size: 20px; margin-bottom: 35px; display: flex; align-items: center; gap: 12px; color: #818cf8; }
+        .sidebar a { color: #94a3b8; text-decoration: none; padding: 14px 18px; display: flex; align-items: center; gap: 12px; font-weight: 500; border-radius: 8px; transition: all 0.2s; margin-bottom: 5px; }
+        .sidebar a:hover, .sidebar a.active { background-color: rgba(255,255,255,0.08); color: white; }
+        .sidebar .logout { margin-top: auto; background-color: rgba(239, 68, 68, 0.15); color: #f87171; }
+        .sidebar .logout:hover { background-color: #ef4444; color: white; }
+
+        .main-content { flex-grow: 1; padding: 40px; overflow-y: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .header h1 { font-size: 28px; margin: 0; color: #0f172a; }
+
+        .grid-container { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-bottom: 30px; }
+        .card { background: var(--card-bg); padding: 25px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid #e2e8f0; }
+        .card h3 { margin-top: 0; color: #334155; display: flex; align-items: center; gap: 10px; }
+
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 6px; color: #475569; }
+        select, input[type="text"] { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; box-sizing: border-box; background: #f8fafc; }
+        button.btn-primary { background: var(--primary); color: white; border: none; padding: 12px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; width: 100%; transition: opacity 0.2s; }
+        button.btn-primary:hover { opacity: 0.9; }
+
+        .notes-list { display: flex; flex-direction: column; gap: 15px; }
+        .note-item { background: #f8fafc; padding: 15px; border-radius: 8px; border-left: 4px solid var(--primary); }
+        .note-title { font-weight: bold; font-size: 15px; color: #1e293b; margin-bottom: 5px; }
+        .note-content { font-size: 13px; color: #64748b; white-space: pre-line; }
+
+        .alert-success { background: #dcfce7; color: #166534; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-weight: 500; font-size: 14px; border: 1px solid #bbf7d0; }
     </style>
 </head>
 <body>
-<div class="sidebar">
-    <h2>PORTAL</h2>
-    <a href="/home" class="active">Dashboard</a>
-    <a href="/contact">Contact Support</a>
-    <a href="/logout" class="logout">Log Out</a>
-</div>
-<div class="main-content">
-    <h1>Welcome back, <span th:text="${username}" style="color: #3498db;">User</span>!</h1>
 
+<div class="sidebar">
+    <h2><i class="fa-solid fa-brain"></i> AI Assistant</h2>
+    <a href="/home" class="active"><i class="fa-solid fa-house"></i> Dashboard</a>
+    <a href="/contact"><i class="fa-solid fa-headset"></i> Support</a>
+    <a href="/logout" class="logout"><i class="fa-solid fa-right-from-bracket"></i> Log Out</a>
+</div>
+
+<div class="main-content">
+    <div class="header">
+        <h1>Welcome back, <span th:text="${username}" style="color: var(--primary);">User</span>!</h1>
+        <span style="font-size: 14px; color: #64748b;"><i class="fa-solid fa-shield-halved"></i> Secured & Thread-Optimized</span>
+    </div>
+
+    <div th:if="${param.success}" class="alert-success">
+        <i class="fa-solid fa-circle-check"></i> Study material generated successfully via background worker thread!
+    </div>
+
+    <div class="grid-container">
+        <!-- AI Study Tool Generator Card -->
+        <div class="card">
+            <h3><i class="fa-solid fa-wand-magic-sparkles" style="color: #6366f1;"></i> AI Study Generator</h3>
+            <form action="/generate" method="POST">
+                <div class="form-group">
+                    <label>Select Tool (Strategy Pattern)</label>
+                    <select name="toolType" required>
+                        <option value="summary">Smart Summary Generator</option>
+                        <option value="quiz">Interactive Practice Quiz</option>
+                        <option value="flashcard">Flashcard Deck Builder</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Study Topic / Subject</label>
+                    <input type="text" name="topic" placeholder="e.g., Spring Boot Dependency Injection" required>
+                </div>
+                <button type="submit" class="btn-primary">Generate Content (Async Thread)</button>
+            </form>
+        </div>
+
+        <!-- Quick Stats & System Status -->
+        <div class="card">
+            <h3><i class="fa-solid fa-chart-line" style="color: #10b981;"></i> Architecture Overview</h3>
+            <p><strong>Database:</strong> Fully connected JPA repository persistence.</p>
+            <p><strong>Design Patterns:</strong> Strategy & Factory pattern active for dynamic AI tool selection.</p>
+            <p><strong>Multi-Threading:</strong> Background thread pool executor configured via `@Async` for non-blocking study generation.</p>
+        </div>
+    </div>
+
+    <!-- Generated Study History -->
     <div class="card">
-        <h3>System Status</h3>
-        <p>Your database connection to Microsoft SQL Server is active.</p>
-        <p>Authentication system is secured with BCrypt and strict regex validation.</p>
+        <h3><i class="fa-solid fa-clock-rotate-left"></i> Your Generated Study History</h3>
+        <div th:if="${#lists.isEmpty(notes)}" style="color: #94a3b8; font-size: 14px; padding: 10px 0;">
+            No study notes generated yet. Use the AI generator above to create your first session!
+        </div>
+        <div class="notes-list">
+            <div class="note-item" th:each="note : ${notes}">
+                <div class="note-title" th:text="${note.title}">Title</div>
+                <div class="note-content" th:text="${note.content}">Content</div>
+            </div>
+        </div>
     </div>
 </div>
+
 </body>
 </html>

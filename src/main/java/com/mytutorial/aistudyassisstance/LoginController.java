@@ -2,7 +2,6 @@ package com.mytutorial.aistudyassisstance;
 
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -15,8 +14,6 @@ public class LoginController {
 
     @Autowired
     private UserRepository userRepository;
-
-    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     // Only lowercase alphabets (a-z), min 3 chars
     private static final Pattern USERNAME_PATTERN = Pattern.compile("^[a-z]{3,30}$");
@@ -61,8 +58,8 @@ public class LoginController {
             return "signup";
         }
 
-        String hashedPassword = passwordEncoder.encode(password);
-        User newUser = new User(username, hashedPassword);
+        // SAVE PLAIN TEXT PASSWORD DIRECTLY
+        User newUser = new User(username, password);
         userRepository.save(newUser);
 
         return "redirect:/login?registered=true";
@@ -75,7 +72,8 @@ public class LoginController {
 
         Optional<User> userOpt = userRepository.findByUsername(username);
 
-        if (userOpt.isPresent() && passwordEncoder.matches(password, userOpt.get().getPassword())) {
+        // COMPARE PLAIN TEXT STRINGS DIRECTLY
+        if (userOpt.isPresent() && password.equals(userOpt.get().getPassword())) {
             session.setAttribute("loggedInUser", username);
             return "redirect:/home";
         }
@@ -110,31 +108,12 @@ public class LoginController {
             return "forgot-password";
         }
 
+        // UPDATE WITH PLAIN TEXT PASSWORD
         User user = userOpt.get();
-        user.setPassword(passwordEncoder.encode(newPassword));
+        user.setPassword(newPassword);
         userRepository.save(user);
 
         return "redirect:/login?resetSuccess=true";
-    }
-
-    @GetMapping("/home")
-    public String showHomePage(HttpSession session, Model model) {
-        String username = (String) session.getAttribute("loggedInUser");
-        if (username == null) {
-            return "redirect:/login";
-        }
-        model.addAttribute("username", username);
-        return "home";
-    }
-
-    @GetMapping("/contact")
-    public String showContactPage(HttpSession session, Model model) {
-        String username = (String) session.getAttribute("loggedInUser");
-        if (username == null) {
-            return "redirect:/login";
-        }
-        model.addAttribute("username", username);
-        return "contact";
     }
 
     @GetMapping("/logout")
