@@ -1,302 +1,65 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Create Account - AI Study Assistant</title>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account — ScholarAI Enterprise</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
-        * { box-sizing: border-box; }
-        body {
-            font-family: 'Inter', system-ui, sans-serif;
-            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-            padding: 20px;
-            position: relative;
-            overflow-x: hidden;
-        }
-        .bg-blob {
-            position: absolute;
-            width: 400px;
-            height: 400px;
-            background: linear-gradient(135deg, #059669 0%, #4f46e5 100%);
-            filter: blur(80px);
-            border-radius: 50%;
-            z-index: 0;
-            animation: float 8s ease-in-out infinite alternate;
-            opacity: 0.35;
-        }
-        .blob-1 { top: -100px; left: -100px; }
-        .blob-2 { bottom: -100px; right: -100px; animation-delay: -4s; }
-
-        @keyframes float {
-            0% { transform: translateY(0) scale(1); }
-            100% { transform: translateY(30px) scale(1.08); }
-        }
-
-        .login-card {
-            background: rgba(255, 255, 255, 0.92);
-            padding: 35px;
-            border-radius: 20px;
-            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
-            width: 100%;
-            max-width: 440px;
-            text-align: center;
-            backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.4);
-            z-index: 1;
-            animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-            opacity: 0;
-            transform: translateY(30px);
-        }
-        @keyframes slideUp {
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .brand-icon {
-            font-size: 42px;
-            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 10px;
-        }
-        h2 {
-            color: #0f172a;
-            margin-bottom: 6px;
-            font-weight: 700;
-            font-size: 24px;
-        }
-        p.subtext {
-            color: #64748b;
-            font-size: 13px;
-            margin-bottom: 20px;
-        }
-        .input-group {
-            position: relative;
-            margin-bottom: 14px;
-        }
-        /* Left input icon */
-        .input-group > i.fa-user,
-        .input-group > i.fa-lock:not(.toggle-password) {
-            position: absolute;
-            left: 16px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #94a3b8;
-            transition: color 0.3s;
-        }
-        /* Right show/hide password toggle icon */
-        .toggle-password {
-            position: absolute;
-            right: 16px;
-            left: auto;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #94a3b8;
-            cursor: pointer;
-            transition: color 0.3s;
-            z-index: 10;
-        }
-        .toggle-password:hover { color: #059669; }
-
-        input {
-            width: 100%;
-            padding: 13px 45px 13px 45px; /* Top, Right, Bottom, Left padding for icons */
-            border: 1.5px solid #cbd5e1;
-            border-radius: 12px;
-            font-size: 14px;
-            background-color: #f8fafc;
-            transition: all 0.3s ease;
-            outline: none;
-            color: #1e293b;
-        }
-        input:focus {
-            border-color: #059669;
-            background-color: #fff;
-            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
-        }
-
-        button.btn-submit {
-            width: 100%;
-            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-            color: white;
-            padding: 13px;
-            border: none;
-            border-radius: 12px;
-            cursor: pointer;
-            font-size: 16px;
-            margin-top: 15px;
-            font-weight: 600;
-            transition: transform 0.2s, opacity 0.2s, box-shadow 0.2s;
-            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.35);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 8px;
-        }
-        button.btn-submit:hover {
-            opacity: 0.95;
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
-        }
-        .spinner {
-            width: 20px;
-            height: 20px;
-            border: 3px solid rgba(255,255,255,0.3);
-            border-radius: 50%;
-            border-top-color: white;
-            animation: spin 0.8s linear infinite;
-            display: none;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        .error-box {
-            background-color: #fef2f2;
-            color: #dc2626;
-            padding: 12px 16px;
-            border-radius: 10px;
-            margin-bottom: 18px;
-            font-size: 13px;
-            font-weight: 600;
-            border: 1px solid #fca5a5;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            text-align: left;
-        }
-        .rules {
-            text-align: left;
-            font-size: 12px;
-            margin: 14px 0;
-            padding-left: 20px;
-            line-height: 1.6;
-            list-style-type: none;
-        }
-        .rules li {
-            position: relative;
-            margin-bottom: 4px;
-            transition: color 0.2s;
-        }
-        .rules li::before { position: absolute; left: -18px; }
-        .rules li.invalid { color: #64748b; }
-        .rules li.invalid::before { content: "✕"; color: #dc2626; }
-        .rules li.valid { color: #059669; font-weight: 600; }
-        .rules li.valid::before { content: "✓"; color: #059669; }
-
-        .links {
-            margin-top: 20px;
-            font-size: 14px;
-        }
-        .links a {
-            color: #4f46e5;
-            text-decoration: none;
-            font-weight: 600;
-        }
-        .links a:hover { text-decoration: underline; color: #4338ca; }
-        .links span { color: #64748b; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, sans-serif; }
+        body { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; background: #060a14; color: #f8fafc; }
+        .showcase { padding: 52px; display: flex; flex-direction: column; justify-content: space-between; background: radial-gradient(circle at 20% 20%, rgba(99,102,241,0.28), transparent 45%), linear-gradient(155deg, #0b1120 0%, #0f172a 100%); border-right: 1px solid rgba(148,163,184,0.12); }
+        .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 20px; }
+        .brand-icon { width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg,#6366f1,#8b5cf6,#06b6d4); display: grid; place-items: center; }
+        .showcase h1 { font-size: 38px; font-weight: 800; line-height: 1.15; margin-bottom: 14px; }
+        .showcase h1 span { background: linear-gradient(90deg,#818cf8,#22d3ee); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .showcase p { color: #94a3b8; font-size: 15px; line-height: 1.6; max-width: 480px; }
+        .panel { display: grid; place-items: center; padding: 36px; }
+        .card { width: 100%; max-width: 420px; background: #111827; border: 1px solid rgba(148,163,184,0.16); border-radius: 18px; padding: 34px; }
+        h2 { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+        .sub { font-size: 13px; color: #94a3b8; margin-bottom: 20px; }
+        .field { margin-bottom: 15px; }
+        .field label { display: block; font-size: 12px; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }
+        .field input { width: 100%; padding: 12px 14px; border-radius: 10px; background: #0a101f; border: 1px solid rgba(148,163,184,0.2); color: #fff; font-size: 14px; outline: none; }
+        .field input:focus { border-color: #6366f1; }
+        .hint { font-size: 11px; color: #64748b; margin-top: 5px; }
+        .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; background: linear-gradient(135deg,#6366f1,#4f46e5); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; }
+        .err { padding: 11px 13px; border-radius: 10px; font-size: 13px; margin-bottom: 14px; background: rgba(244,63,94,0.14); border: 1px solid rgba(244,63,94,0.35); color: #fda4af; }
+        .links { margin-top: 18px; text-align: center; font-size: 13px; color: #94a3b8; }
+        .links a { color: #818cf8; text-decoration: none; font-weight: 600; }
+        @media(max-width: 900px) { body { grid-template-columns: 1fr; } .showcase { display: none; } }
     </style>
 </head>
 <body>
-
-<div class="bg-blob blob-1"></div>
-<div class="bg-blob blob-2"></div>
-
-<div class="login-card">
-    <div class="brand-icon"><i class="fa-solid fa-user-plus"></i></div>
-    <h2>Create Account</h2>
-    <p class="subtext">Join the AI Study Assistant Portal</p>
-
-    <div th:if="${error}" class="error-box">
-        <i class="fa-solid fa-circle-exclamation"></i> <span th:text="${error}"></span>
+<section class="showcase">
+    <div class="brand"><div class="brand-icon"><i class="fa-solid fa-graduation-cap"></i></div> ScholarAI Enterprise</div>
+    <div>
+        <h1>Launch your personal <span>learning OS.</span></h1>
+        <p>Create your account to save study notes, flashcard decks, Kanban tasks, quiz scores, and focus sessions in SQL Server.</p>
     </div>
-
-    <form action="/register" method="POST" id="signupForm" autocomplete="off">
-        <input type="text" style="display:none" aria-hidden="true">
-        <input type="password" style="display:none" aria-hidden="true">
-
-        <div class="input-group">
-            <i class="fa-solid fa-user"></i>
-            <input type="text" id="username" name="username" placeholder="Username (lowercase letters only)"
-                   pattern="^[a-z]{3,30}$" title="Only lowercase letters (a-z), 3-30 characters"
-                   autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" required>
-        </div>
-
-        <div class="input-group">
-            <i class="fa-solid fa-lock"></i>
-            <input type="password" id="password" name="password" placeholder="Create Strong Password"
-                   autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" required>
-            <i class="fa-solid fa-eye toggle-password" id="toggleSignupPass"></i>
-        </div>
-
-        <ul class="rules">
-            <li id="rule-user" class="invalid">Username: only lowercase alphabets (a-z, min 3)</li>
-            <li id="rule-upper" class="invalid">At least 1 uppercase letter (A-Z)</li>
-            <li id="rule-lower" class="invalid">At least 1 lowercase letter (a-z)</li>
-            <li id="rule-num" class="invalid">At least 1 numeric digit (0-9)</li>
-            <li id="rule-spec" class="invalid">At least 1 special character (@, #, $, %, !, etc.)</li>
-            <li id="rule-len" class="invalid">Minimum 8 characters long</li>
-        </ul>
-
-        <button type="submit" class="btn-submit" id="submitBtn">
-            <span class="btn-text">Create Account</span>
-            <i class="fa-solid fa-arrow-right btn-icon"></i>
-            <div class="spinner" id="btnSpinner"></div>
-        </button>
-    </form>
-
-    <div class="links">
-        <span>Already have an account? <a href="/login">Sign In</a></span>
+    <div style="font-size:12px;color:#64748b;">ScholarAI StudyOS • Enterprise Academic Portal</div>
+</section>
+<section class="panel">
+    <div class="card">
+        <h2>Create Account</h2>
+        <div class="sub">Provision your ScholarAI workspace in seconds.</div>
+        <div th:if="${error}" class="err" th:text="${error}"></div>
+        <form action="/register" method="post">
+            <div class="field">
+                <label>Username</label>
+                <input type="text" name="username" required placeholder="e.g., haider">
+                <div class="hint">Lowercase letters only (a–z), minimum 3 characters.</div>
+            </div>
+            <div class="field">
+                <label>Password</label>
+                <input type="password" name="password" required placeholder="Strong password">
+                <div class="hint">Min 8 chars with uppercase, lowercase, number, and symbol.</div>
+            </div>
+            <button type="submit" class="btn"><i class="fa-solid fa-user-plus"></i> Create Workspace</button>
+        </form>
+        <div class="links">Already registered? <a href="/login">Sign in</a></div>
     </div>
-</div>
-
-<script>
-    const togglePass = document.getElementById('toggleSignupPass');
-    const passInput = document.getElementById('password');
-    togglePass.addEventListener('click', () => {
-        const type = passInput.getAttribute('type') === 'password' ? 'text' : 'password';
-        passInput.setAttribute('type', type);
-        togglePass.classList.toggle('fa-eye');
-        togglePass.classList.toggle('fa-eye-slash');
-    });
-
-    document.getElementById('signupForm').addEventListener('submit', function() {
-        const btn = document.getElementById('submitBtn');
-        btn.querySelector('.btn-text').style.display = 'none';
-        btn.querySelector('.btn-icon').style.display = 'none';
-        document.getElementById('btnSpinner').style.display = 'block';
-        btn.style.pointerEvents = 'none';
-    });
-
-    const usernameInput = document.getElementById('username');
-    const passwordInput = document.getElementById('password');
-
-    window.addEventListener('DOMContentLoaded', () => {
-        usernameInput.value = '';
-        passwordInput.value = '';
-        setTimeout(() => {
-            usernameInput.value = '';
-            passwordInput.value = '';
-            updateValidation();
-        }, 100);
-    });
-
-    function updateValidation() {
-        const u = usernameInput.value;
-        const p = passwordInput.value;
-
-        document.getElementById('rule-user').className = /^[a-z]{3,30}$/.test(u) ? 'valid' : 'invalid';
-        document.getElementById('rule-upper').className = /[A-Z]/.test(p) ? 'valid' : 'invalid';
-        document.getElementById('rule-lower').className = /[a-z]/.test(p) ? 'valid' : 'invalid';
-        document.getElementById('rule-num').className = /\d/.test(p) ? 'valid' : 'invalid';
-        document.getElementById('rule-spec').className = /[@$!%*?&#^()_+\-=\[\]{};':"\\|,.<>/?]/.test(p) ? 'valid' : 'invalid';
-        document.getElementById('rule-len').className = p.length >= 8 ? 'valid' : 'invalid';
-    }
-
-    usernameInput.addEventListener('input', updateValidation);
-    passwordInput.addEventListener('input', updateValidation);
-</script>
+</section>
 </body>
 </html>

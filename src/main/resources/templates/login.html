@@ -1,269 +1,79 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Login - AI Study Assistant</title>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In — ScholarAI Enterprise</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
-        * { box-sizing: border-box; }
-        body {
-            font-family: 'Inter', system-ui, sans-serif;
-            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-            overflow: hidden;
-            position: relative;
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, sans-serif; }
+        body { min-height: 100vh; display: grid; grid-template-columns: 1.15fr 0.85fr; background: #060a14; color: #f8fafc; }
+        .showcase {
+            padding: 52px; display: flex; flex-direction: column; justify-content: space-between;
+            background: radial-gradient(circle at 18% 18%, rgba(99,102,241,0.28), transparent 45%),
+                        radial-gradient(circle at 82% 78%, rgba(6,182,212,0.22), transparent 45%),
+                        linear-gradient(155deg, #0b1120 0%, #0f172a 100%);
+            border-right: 1px solid rgba(148,163,184,0.12);
         }
-        .bg-blob {
-            position: absolute;
-            width: 400px;
-            height: 400px;
-            background: linear-gradient(135deg, #4f46e5 0%, #db2777 100%);
-            filter: blur(80px);
-            border-radius: 50%;
-            z-index: 0;
-            animation: float 8s ease-in-out infinite alternate;
-            opacity: 0.4;
-        }
-        .blob-1 { top: -100px; left: -100px; }
-        .blob-2 { bottom: -100px; right: -100px; animation-delay: -4s; }
-
-        @keyframes float {
-            0% { transform: translateY(0) scale(1); }
-            100% { transform: translateY(30px) scale(1.08); }
-        }
-
-        .login-card {
-            background: rgba(255, 255, 255, 0.92);
-            padding: 40px;
-            border-radius: 20px;
-            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
-            width: 100%;
-            max-width: 420px;
-            text-align: center;
-            backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.4);
-            z-index: 1;
-            animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-            opacity: 0;
-            transform: translateY(30px);
-        }
-
-        @keyframes slideUp {
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .brand-icon {
-            font-size: 46px;
-            background: linear-gradient(135deg, #4f46e5 0%, #db2777 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 12px;
-        }
-        h2 {
-            color: #0f172a;
-            margin-bottom: 6px;
-            font-weight: 700;
-            font-size: 26px;
-        }
-        p.subtext {
-            color: #64748b;
-            font-size: 14px;
-            margin-bottom: 25px;
-        }
-        .input-group {
-            position: relative;
-            margin-bottom: 16px;
-        }
-        /* Left input icon */
-        .input-group > i.fa-user,
-        .input-group > i.fa-lock:not(.toggle-password) {
-            position: absolute;
-            left: 16px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #94a3b8;
-            transition: color 0.3s;
-        }
-        /* Right show/hide password toggle icon */
-        .toggle-password {
-            position: absolute;
-            right: 16px;
-            left: auto;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #94a3b8;
-            cursor: pointer;
-            transition: color 0.3s;
-            z-index: 10;
-        }
-        .toggle-password:hover { color: #4f46e5; }
-
-        input {
-            width: 100%;
-            padding: 14px 45px 14px 45px; /* Top, Right, Bottom, Left padding for icons */
-            border: 1.5px solid #cbd5e1;
-            border-radius: 12px;
-            font-size: 14px;
-            background-color: #f8fafc;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            outline: none;
-            color: #1e293b;
-        }
-        input:focus {
-            border-color: #4f46e5;
-            background-color: #fff;
-            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
-        }
-
-        button.btn-submit {
-            width: 100%;
-            background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
-            color: white;
-            padding: 14px;
-            border: none;
-            border-radius: 12px;
-            cursor: pointer;
-            font-size: 16px;
-            margin-top: 10px;
-            font-weight: 600;
-            transition: transform 0.2s, opacity 0.2s, box-shadow 0.2s;
-            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.35);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 8px;
-        }
-        button.btn-submit:hover {
-            opacity: 0.95;
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.5);
-        }
-
-        .spinner {
-            width: 20px;
-            height: 20px;
-            border: 3px solid rgba(255,255,255,0.3);
-            border-radius: 50%;
-            border-top-color: white;
-            animation: spin 0.8s linear infinite;
-            display: none;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        .error-box, .success-box {
-            padding: 12px 16px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            font-size: 13px;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            text-align: left;
-        }
-        .error-box { background-color: #fef2f2; color: #dc2626; border: 1px solid #fca5a5; }
-        .success-box { background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
-
-        .links {
-            margin-top: 25px;
-            font-size: 14px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        .links a {
-            color: #4f46e5;
-            text-decoration: none;
-            font-weight: 600;
-            transition: color 0.2s;
-        }
-        .links a:hover { text-decoration: underline; color: #4338ca; }
-        .links span { color: #64748b; }
+        .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 20px; }
+        .brand-icon { width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg,#6366f1,#8b5cf6,#06b6d4); display: grid; place-items: center; }
+        .showcase h1 { font-size: 40px; font-weight: 800; line-height: 1.14; letter-spacing: -0.03em; margin-bottom: 16px; }
+        .showcase h1 span { background: linear-gradient(90deg,#818cf8,#22d3ee); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .showcase p { color: #94a3b8; font-size: 15px; line-height: 1.6; max-width: 520px; }
+        .feat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; margin-top: 26px; max-width: 540px; }
+        .feat { padding: 13px 14px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(148,163,184,0.14); font-size: 13px; color: #cbd5e1; display: flex; gap: 10px; }
+        .feat i { color: #22d3ee; margin-top: 2px; }
+        .panel { display: grid; place-items: center; padding: 36px; }
+        .card { width: 100%; max-width: 410px; background: #111827; border: 1px solid rgba(148,163,184,0.16); border-radius: 18px; padding: 34px; box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
+        h2 { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+        .sub { font-size: 13.5px; color: #94a3b8; margin-bottom: 22px; }
+        .field { margin-bottom: 16px; }
+        .field label { display: block; font-size: 12px; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }
+        .field input { width: 100%; padding: 12px 14px; border-radius: 10px; background: #0a101f; border: 1px solid rgba(148,163,184,0.2); color: #fff; font-size: 14px; outline: none; }
+        .field input:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,0.2); }
+        .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; background: linear-gradient(135deg,#6366f1,#4f46e5); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; }
+        .alert { padding: 11px 13px; border-radius: 10px; font-size: 13px; margin-bottom: 14px; }
+        .err { background: rgba(244,63,94,0.14); border: 1px solid rgba(244,63,94,0.35); color: #fda4af; }
+        .ok { background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.35); color: #6ee7b7; }
+        .links { margin-top: 18px; text-align: center; font-size: 13px; color: #94a3b8; display: flex; flex-direction: column; gap: 7px; }
+        .links a { color: #818cf8; text-decoration: none; font-weight: 600; }
+        @media(max-width: 900px) { body { grid-template-columns: 1fr; } .showcase { display: none; } }
     </style>
 </head>
 <body>
-
-<div class="bg-blob blob-1"></div>
-<div class="bg-blob blob-2"></div>
-
-<div class="login-card">
-    <div class="brand-icon"><i class="fa-solid fa-brain"></i></div>
-    <h2>Portal Login</h2>
-    <p class="subtext">AI Study Assistant & Knowledge Hub</p>
-
-    <div th:if="${param.error}" class="error-box">
-        <i class="fa-solid fa-circle-exclamation"></i> Invalid username or password.
-    </div>
-    <div th:if="${param.registered}" class="success-box">
-        <i class="fa-solid fa-circle-check"></i> Account created successfully! Please sign in.
-    </div>
-    <div th:if="${param.resetSuccess}" class="success-box">
-        <i class="fa-solid fa-circle-check"></i> Password updated successfully! Please sign in.
-    </div>
-    <div th:if="${param.logout}" class="success-box">
-        <i class="fa-solid fa-circle-check"></i> You have been logged out securely.
-    </div>
-
-    <form action="/authenticate" method="POST" id="loginForm" autocomplete="off">
-        <input type="text" style="display:none" aria-hidden="true">
-        <input type="password" style="display:none" aria-hidden="true">
-
-        <div class="input-group">
-            <i class="fa-solid fa-user"></i>
-            <input type="text" id="loginUser" name="username" placeholder="Username (lowercase a-z)"
-                   pattern="^[a-z]{3,30}$" title="Username must be lowercase letters only (a-z)"
-                   autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" required>
+<section class="showcase">
+    <div class="brand"><div class="brand-icon"><i class="fa-solid fa-graduation-cap"></i></div> ScholarAI Enterprise</div>
+    <div>
+        <h1>Study smarter with an <span>AI command center.</span></h1>
+        <p>7 Strategy-Pattern study generators, 3D spaced-repetition flashcards, Kanban task planner, Pomodoro focus timer, quiz simulator, analytics, and GPA calculator in one platform.</p>
+        <div class="feat-grid">
+            <div class="feat"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Summary, Quiz, Study Plan, Concept Map &amp; Viva Prep</span></div>
+            <div class="feat"><i class="fa-solid fa-clone"></i><span>3D Flashcards with mastery tracking</span></div>
+            <div class="feat"><i class="fa-solid fa-columns"></i><span>3-column Kanban study planner</span></div>
+            <div class="feat"><i class="fa-solid fa-chart-line"></i><span>Live telemetry charts &amp; GPA calculator</span></div>
         </div>
-
-        <div class="input-group">
-            <i class="fa-solid fa-lock"></i>
-            <input type="password" id="loginPass" name="password" placeholder="Password"
-                   autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" required>
-            <i class="fa-solid fa-eye toggle-password" id="toggleLoginPass"></i>
-        </div>
-
-        <button type="submit" class="btn-submit" id="submitBtn">
-            <span class="btn-text">Sign In</span>
-            <i class="fa-solid fa-arrow-right btn-icon"></i>
-            <div class="spinner" id="btnSpinner"></div>
-        </button>
-    </form>
-
-    <div class="links">
-        <a href="/forgot-password">Forgot Password?</a>
-        <span>New user? <a href="/signup">Create Account</a></span>
     </div>
-</div>
-
-<script>
-    const togglePass = document.getElementById('toggleLoginPass');
-    const passInput = document.getElementById('loginPass');
-    togglePass.addEventListener('click', () => {
-        const type = passInput.getAttribute('type') === 'password' ? 'text' : 'password';
-        passInput.setAttribute('type', type);
-        togglePass.classList.toggle('fa-eye');
-        togglePass.classList.toggle('fa-eye-slash');
-    });
-
-    document.getElementById('loginForm').addEventListener('submit', function() {
-        const btn = document.getElementById('submitBtn');
-        btn.querySelector('.btn-text').style.display = 'none';
-        btn.querySelector('.btn-icon').style.display = 'none';
-        document.getElementById('btnSpinner').style.display = 'block';
-        btn.style.pointerEvents = 'none';
-    });
-
-    window.addEventListener('DOMContentLoaded', () => {
-        const u = document.getElementById('loginUser');
-        const p = document.getElementById('loginPass');
-        u.value = '';
-        p.value = '';
-        setTimeout(() => { u.value = ''; p.value = ''; }, 100);
-    });
-</script>
+    <div style="font-size:12px;color:#64748b;">ScholarAI StudyOS • Spring Boot 4 + SQL Server Enterprise Edition</div>
+</section>
+<section class="panel">
+    <div class="card">
+        <h2>Welcome back</h2>
+        <div class="sub">Sign in to open your StudyOS workspace.</div>
+        <div th:if="${param.error}" class="alert err">Invalid username or password.</div>
+        <div th:if="${param.registered}" class="alert ok">Account created! Please sign in.</div>
+        <div th:if="${param.resetSuccess}" class="alert ok">Password reset successfully!</div>
+        <div th:if="${param.logout}" class="alert ok">You have signed out safely.</div>
+        <form action="/authenticate" method="post">
+            <div class="field"><label>Username</label><input type="text" name="username" required placeholder="lowercase username"></div>
+            <div class="field"><label>Password</label><input type="password" name="password" required placeholder="Enter your password"></div>
+            <button type="submit" class="btn"><i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In</button>
+        </form>
+        <div class="links">
+            <div><a href="/forgot-password" style="color:#94a3b8;font-weight:500;">Forgot password?</a></div>
+            <div>New here? <a href="/signup">Create an account</a></div>
+        </div>
+    </div>
+</section>
 </body>
 </html>
