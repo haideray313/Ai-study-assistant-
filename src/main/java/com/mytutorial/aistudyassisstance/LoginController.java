@@ -2,6 +2,7 @@ package com.mytutorial.aistudyassisstance;
 
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -14,6 +15,9 @@ public class LoginController {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     // Only lowercase alphabets (a-z), min 3 chars
     private static final Pattern USERNAME_PATTERN = Pattern.compile("^[a-z]{3,30}$");
@@ -58,8 +62,7 @@ public class LoginController {
             return "signup";
         }
 
-        // SAVE PLAIN TEXT PASSWORD DIRECTLY
-        User newUser = new User(username, password);
+        User newUser = new User(username, passwordEncoder.encode(password));
         userRepository.save(newUser);
 
         return "redirect:/login?registered=true";
@@ -72,10 +75,26 @@ public class LoginController {
 
         Optional<User> userOpt = userRepository.findByUsername(username);
 
-        // COMPARE PLAIN TEXT STRINGS DIRECTLY
-        if (userOpt.isPresent() && password.equals(userOpt.get().getPassword())) {
-            session.setAttribute("loggedInUser", username);
-            return "redirect:/home";
+        if (userOpt.isPresent()) {
+            User user = userOpt.get();
+            String storedPassword = user.getPassword();
+            boolean matches;
+
+            if (storedPassword != null && (storedPassword.startsWith("$2a$") || storedPassword.startsWith("$2b$") || storedPassword.startsWith("$2y$"))) {
+                matches = passwordEncoder.matches(password, storedPassword);
+            } else {
+                // Upgrade any existing plain-text row to BCrypt on successful login
+                matches = password.equals(storedPassword);
+                if (matches) {
+                    user.setPassword(passwordEncoder.encode(password));
+                    userRepository.save(user);
+                }
+            }
+
+            if (matches) {
+                session.setAttribute("loggedInUser", username);
+                return "redirect:/home";
+            }
         }
 
         return "redirect:/login?error=true";
@@ -108,9 +127,8 @@ public class LoginController {
             return "forgot-password";
         }
 
-        // UPDATE WITH PLAIN TEXT PASSWORD
         User user = userOpt.get();
-        user.setPassword(newPassword);
+        user.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);
 
         return "redirect:/login?resetSuccess=true";

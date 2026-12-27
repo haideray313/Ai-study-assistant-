@@ -1,0 +1,12 @@
+target/
+.git/
+.idea/
+.mvn/
+*.zip
+*.pptx
+*.pdf
+*.png
+*.drawio
+.env
+.env.*
+!.env.example
